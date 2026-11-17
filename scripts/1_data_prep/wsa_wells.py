@@ -6,7 +6,7 @@ west of the meridian). Expect errors of about 1-2 km because road allowances
 and correction lines are ignored. That is fine for ERA5-Land (~9 km),
 TerraClimate (~4 km) and GRACE, but not for anything at field scale.
 
-Writes wells.csv and prints the Earth Engine FeatureCollection used in
+Writes data/wells.csv and prints the Earth Engine FeatureCollection used in
 groundwater_drivers.js.
 """
 import math
@@ -85,7 +85,7 @@ def main():
                          km_from_saskatoon=round(km_between((lat, lon), SASKATOON), 1)))
     df = pd.DataFrame(rows)
     df = df[df.km_from_saskatoon <= MAX_KM].sort_values("km_from_saskatoon")
-    df.to_csv("wells.csv", index=False)
+    df.to_csv("data/wells.csv", index=False)
     print(df.to_string(index=False))
 
     print("\n// Paste into groundwater_drivers.js")

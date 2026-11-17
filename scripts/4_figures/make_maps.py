@@ -12,6 +12,7 @@ by the journal in place of a scale bar.
 Writes figures/hj/Fig01.png (600 dpi) and Fig01.pdf.
 """
 import os
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -22,6 +23,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 
 os.environ.setdefault("GW_SCOPE", "province")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "3_analysis"))
 from common import EXCLUDED, FLAGGED, WELLS  # noqa: E402
 
 BASE = "data/basemap/"
@@ -40,7 +42,7 @@ def read(name, bbox=None):
 
 
 def well_table():
-    w = pd.read_csv("wells_province.csv")
+    w = pd.read_csv("data/wells_province.csv")
     status = []
     for n in w.name:
         if n not in WELLS:

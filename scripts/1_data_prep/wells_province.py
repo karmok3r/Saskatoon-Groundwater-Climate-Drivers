@@ -3,7 +3,7 @@ province-wide Earth Engine script.
 
 Reads the land location printed on each hydrograph (data/wsa_levels_meta.csv),
 converts it with the same township-grid model as wsa_wells.py, and writes
-wells_province.csv. It then writes groundwater_drivers_province.js: a copy of
+data/wells_province.csv. It then writes groundwater_drivers_province.js: a copy of
 groundwater_drivers.js with this well list and its own export folder.
 Wells that share a location are sampled once (the first name is kept as the
 location name; wells_province.csv maps every well to it).
@@ -15,9 +15,9 @@ import pandas as pd
 
 from wsa_wells import SASKATOON, dls_to_latlon, km_between
 
-TEMPLATE = Path("groundwater_drivers.js")
-OUT_JS = Path("groundwater_drivers_province.js")
-OUT_CSV = Path("wells_province.csv")
+TEMPLATE = Path("scripts/2_earth_engine/groundwater_drivers.js")
+OUT_JS = Path("scripts/2_earth_engine/groundwater_drivers_province.js")
+OUT_CSV = Path("data/wells_province.csv")
 EXPORT_FOLDER = "gee_sask_groundwater_province"
 
 

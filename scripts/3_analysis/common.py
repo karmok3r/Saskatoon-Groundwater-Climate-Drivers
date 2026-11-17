@@ -38,7 +38,7 @@ if SCOPE == "saskatoon":
     DRIVERS = Path("data/drivers_monthly.csv")
     LOCATIONS = Path("data/gee/wells_gee.csv")
 else:
-    _w = pd.read_csv("wells_province.csv")
+    _w = pd.read_csv("data/wells_province.csv")
     _n = pd.read_csv("data/wsa_levels_monthly.csv").groupby("name").date.nunique()
     _w = _w[_w.name.map(_n).fillna(0) >= MIN_RECORD_MONTHS]
     WELLS = dict(zip(_w.name, _w.location))

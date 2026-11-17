@@ -32,7 +32,7 @@ Also fits each well on its whole record and reports the response times
 (t50, t90 of the step response) and explained variance.
 
 Needs Pastas, which does not yet support pandas 3; run it in the separate
-environment:  GW_SCOPE=province .venv_pastas/Scripts/python pastas_models.py
+environment:  GW_SCOPE=province .venv_pastas/Scripts/python scripts/3_analysis/pastas_models.py
 Writes results/<scope>/pastas_predictions.csv, pastas_skill.csv,
 pastas_response.csv.
 """

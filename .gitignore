@@ -1,4 +1,3 @@
-WSA_data_request_email.txt
 __pycache__/
 data/wsa_pdfs/*.pdf
 # manuscript and results stay local until publication
@@ -7,4 +6,4 @@ results/
 figures/
 data/basemap/
 .venv_pastas/
-make_kml.py
+scripts/4_figures/make_kml.py

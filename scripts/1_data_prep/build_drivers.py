@@ -124,7 +124,7 @@ def main():
 
 
 if __name__ == "__main__":
-    # `python build_drivers.py province` merges the province-wide exports
+    # `python scripts/1_data_prep/build_drivers.py province` merges the province-wide exports
     PROVINCE = len(sys.argv) > 1 and sys.argv[1] == "province"
     if PROVINCE:
         GEE, OUT = Path("data/gee_province"), Path("data/drivers_monthly_province.csv")

@@ -13,6 +13,7 @@ robustness.py and pastas_models.py first). Writes figures/hj/Fig0n.png
 (600 dpi) and .pdf.
 """
 import os
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -20,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 os.environ.setdefault("GW_SCOPE", "province")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "3_analysis"))
 from common import (EXCLUDED, FLAGGED, RES, deseasonalised_anomaly, load_drivers,  # noqa: E402
                     merged, nse, window_correlations, WELLS)
 from robustness import deseason, phase_surrogate  # noqa: E402
