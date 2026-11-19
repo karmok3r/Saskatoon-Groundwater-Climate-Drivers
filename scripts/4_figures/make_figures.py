@@ -1,16 +1,17 @@
-"""Figs. 2-7 for the Hydrogeology Journal manuscript (Arial, journal widths).
+"""Figures 2-5 of the article and Figs. S3-S4 of its Online Resource 1
+(Arial, 17.6 cm page width).
 
 Fig. 2  example hydrographs with the best-window P - E sum (both standardised)
 Fig. 3  memory: correlation vs window, best windows (ERA5-Land, TerraClimate),
         Pastas response time vs memory window
 Fig. 4  regional well index vs GRACE, lag correlation with a surrogate band
 Fig. 5  forecast skill vs horizon (forecast and oracle settings)
-Fig. 6  per-well NSE of forecast levels by horizon
-Fig. 7  SHAP feature contributions (XGBoost) at 3 and 12 months
+Fig. S3 per-well NSE of forecast levels by horizon
+Fig. S4 SHAP feature contributions (XGBoost) at 3 and 12 months
 
 Reads results/province (run memory_analysis.py, forecast_models.py,
-robustness.py and pastas_models.py first). Writes figures/hj/Fig0n.png
-(600 dpi) and .pdf.
+robustness.py and pastas_models.py first). Writes figures/paper/Fig02-Fig05
+and FigS3-FigS4, each as .png (600 dpi) and .pdf.
 """
 import os
 import sys
@@ -26,7 +27,7 @@ from common import (EXCLUDED, FLAGGED, RES, deseasonalised_anomaly, load_drivers
                     merged, nse, window_correlations, WELLS)
 from robustness import deseason, phase_surrogate  # noqa: E402
 
-OUT = Path("figures/hj")
+OUT = Path("figures/paper")
 FULL, HALF = 17.6 / 2.54, 8.6 / 2.54
 plt.rcParams.update({"font.family": "Arial", "font.size": 8, "axes.linewidth": 0.6,
                      "xtick.major.width": 0.6, "ytick.major.width": 0.6,
@@ -42,11 +43,12 @@ EXAMPLES = ["WSA Smoky Burn A and B", "WSA Duck Lake No. 2", "WSA Melfort",
             "WSA Dalmeny", "WSA Shaunavon", "WSA Conquest No.502"]
 
 
-def save(fig, n):
-    fig.savefig(OUT / f"Fig0{n}.png", dpi=600)
-    fig.savefig(OUT / f"Fig0{n}.pdf")
+def save(fig, name):
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT / f"{name}.png", dpi=600)
+    fig.savefig(OUT / f"{name}.pdf")
     plt.close(fig)
-    print("wrote", OUT / f"Fig0{n}.png")
+    print("wrote", OUT / f"{name}.png")
 
 
 def short(name):
@@ -81,7 +83,7 @@ def fig2(df, drivers, mem):
     fig.legend(h, ["P − E summed over the best window (deseasonalised)", "Water level anomaly (deseasonalised)"],
                loc="upper center", ncol=2, fontsize=7)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
-    save(fig, 2)
+    save(fig, "Fig02")
 
 
 def fig3(df, drivers, mem, rob, resp):
@@ -132,7 +134,7 @@ def fig3(df, drivers, mem, rob, resp):
         a.grid(color=GRID, lw=0.4)
         a.set_axisbelow(True)
     fig.tight_layout()
-    save(fig, 3)
+    save(fig, "Fig03")
 
 
 def fig4(df):
@@ -176,7 +178,7 @@ def fig4(df):
     ax.legend(fontsize=6.5, loc="lower left", bbox_to_anchor=(0.08, 1.0), ncol=1)
     ax.set_title("b", loc="left", fontweight="bold")
     fig.tight_layout()
-    save(fig, 4)
+    save(fig, "Fig04")
 
 
 def fig5(skill):
@@ -206,7 +208,7 @@ def fig5(skill):
     axes[0].set_ylabel("Skill score vs persistence")
     axes[0].legend(fontsize=6.5, loc="lower left", ncol=2)
     fig.tight_layout()
-    save(fig, 5)
+    save(fig, "Fig05")
 
 
 def fig6(preds):
@@ -231,7 +233,7 @@ def fig6(preds):
         ax.set_ylim(max(lo - 0.05, -0.5), 1.0)
     axes[0].set_ylabel("NSE of forecast levels (per well)")
     fig.tight_layout()
-    save(fig, 6)
+    save(fig, "FigS3")
 
 
 def fig7(shap):
@@ -245,7 +247,7 @@ def fig7(shap):
         ax.grid(axis="x", color=GRID, lw=0.4)
         ax.set_axisbelow(True)
     fig.tight_layout()
-    save(fig, 7)
+    save(fig, "FigS4")
 
 
 def main():

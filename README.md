@@ -32,7 +32,7 @@ paper/             manuscript and submissions (not tracked; see paper/README.md)
 | Forecast experiment (persistence, seasonal persistence, ridge, random forest, XGBoost, LSTM) and SHAP | `3_analysis/forecast_models.py` | `results/<scope>/` |
 | Robustness: surrogate significance, TerraClimate, 360-month windows, detrending, tuned and per-well models | `3_analysis/robustness.py` | `results/<scope>/robust_*.csv` |
 | Pastas transfer-function noise models (forecasts and response times) | `3_analysis/pastas_models.py` | `results/<scope>/pastas_*.csv` |
-| Study area map and summary figures | `4_figures/make_maps.py`, `4_figures/make_figures_hj.py` | `figures/hj/` |
+| Study area map and the article's figures | `4_figures/make_maps.py`, `4_figures/make_figures.py` | `figures/paper/` |
 
 Script paths are relative to `scripts/`. Run the scripts in this order from the repository root, for example `GW_SCOPE=province python scripts/3_analysis/memory_analysis.py`. `scripts/3_analysis/common.py` holds the well lists, the screening (wells excluded for pumping-type drawdowns and wells flagged for non-climatic trends or steps) and the shared loaders.
 

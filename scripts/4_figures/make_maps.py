@@ -1,15 +1,13 @@
-"""Fig. 1 for Hydrogeology Journal: study area map (SAM) with a
-hydrogeological location map (HLM) inset.
+"""Fig. 1 of the article: study area map with a location map inset.
 
-SAM: southern and central Saskatchewan, the WSA observation wells used
+Main map: southern and central Saskatchewan, the WSA observation wells used
 (core, flagged, excluded; sites with records shorter than 20 years shown
 separately), major rivers and lakes, neighbouring provinces and states.
-HLM inset: western Canada and the northern USA with Saskatchewan and the
+Inset: western Canada and the northern USA with Saskatchewan and the
 study area outlined. Base layers: Natural Earth 1:10m (public domain), in
-data/basemap/. Coordinates are geographic (latitude-longitude), as allowed
-by the journal in place of a scale bar.
+data/basemap/. Coordinates are geographic (latitude-longitude).
 
-Writes figures/hj/Fig01.png (600 dpi) and Fig01.pdf.
+Writes figures/paper/Fig01.png (600 dpi) and Fig01.pdf.
 """
 import os
 import sys
@@ -27,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "3_analysis"))
 from common import EXCLUDED, FLAGGED, WELLS  # noqa: E402
 
 BASE = "data/basemap/"
-OUT = Path("figures/hj")
+OUT = Path("figures/paper")
 BOX = (-110.4, 48.6, -101.0, 55.6)  # lon_min, lat_min, lon_max, lat_max
 plt.rcParams.update({"font.family": "Arial", "font.size": 8})
 
@@ -54,7 +52,7 @@ def well_table():
         else:
             status.append("core")
     w["status"] = status
-    return w.drop_duplicates(["lat", "lon", "status"])
+    return w  # one row per well; wells at the same site are plotted once
 
 
 def main():
@@ -77,7 +75,8 @@ def main():
     lakes.plot(ax=ax, color="#b9d7ee", edgecolor="#7fb2d9", lw=0.3)
     rivers.plot(ax=ax, color="#5b9bd5", lw=0.7)
 
-    w = well_table()
+    wells = well_table()
+    w = wells.drop_duplicates(["lat", "lon", "status"])
     for status, label, marker, size in [("short", "Record < 20 yr, not analysed", "o", 16),
                                         ("excluded", "Excluded: pumping drawdown", "X", 30),
                                         ("flagged", "Flagged: non-climatic trend", "s", 20),
@@ -85,7 +84,7 @@ def main():
         d = w[w.status == status]
         ax.scatter(d.lon, d.lat, s=size, marker=marker, color=COL[status],
                    edgecolor="#7f7f7f" if status == "short" else "black",
-                   lw=0.8 if status == "short" else 0.5, zorder=4, label=f"{label} ({len(d)})")
+                   lw=0.8 if status == "short" else 0.5, zorder=4, label=f"{label} ({(wells.status == status).sum()})")  # count wells, not sites
     for city, (lat, lon) in CITIES.items():
         ax.plot(lon, lat, marker="s", ms=3, color="black", zorder=5)
         left = city in ("Moose Jaw",)
