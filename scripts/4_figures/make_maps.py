@@ -87,8 +87,8 @@ def main():
                    lw=0.8 if status == "short" else 0.5, zorder=4, label=f"{label} ({(wells.status == status).sum()})")  # count wells, not sites
     for city, (lat, lon) in CITIES.items():
         ax.plot(lon, lat, marker="s", ms=3, color="black", zorder=5)
-        left = city in ("Moose Jaw",)
-        ax.annotate(city, (lon, lat), xytext=(-3, 3) if left else (3, 3), ha="right" if left else "left",
+        left = city in ("Moose Jaw", "Saskatoon")
+        ax.annotate(city, (lon, lat), xytext=(3, -8) if city in ("Regina", "Swift Current") else (-3, 3) if left else (3, 3), ha="right" if left else "left",
                     textcoords="offset points", fontsize=7, zorder=3,
                     bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.7))
     for name, (lon, lat) in {"ALBERTA": (-109.6, 54.9), "MANITOBA": (-101.25, 51.5),

@@ -10,7 +10,8 @@
    linearly detrended, to check that long windows do not just match trends.
 3. GRACE significance: lag-0 and best-lag (0-36 months) correlation of the
    regional well index with GRACE against 500 phase-randomised surrogates
-   of the deseasonalised GRACE series.
+   of the deseasonalised GRACE series, for all analysed and for the core
+   wells, and for GRACE minus ERA5-Land soil water and snow.
 4. Forecast robustness: XGBoost tuned on an inner time split (last 5 years of
    each training set), and well-specific Ridge models instead of one pooled
    model.
@@ -42,11 +43,12 @@ def deseason(values, dates):
     return (s - s.groupby(month).transform("mean")).values
 
 
-def phase_surrogate(x):
+def phase_surrogate(x, rng=None):
     """Random-phase surrogate with the same power spectrum (Ebisuzaki 1997)."""
+    rng = RNG if rng is None else rng
     n = len(x)
     f = np.fft.rfft(x - x.mean())
-    ph = RNG.uniform(0, 2 * np.pi, len(f))
+    ph = rng.uniform(0, 2 * np.pi, len(f))
     ph[0] = 0
     if n % 2 == 0:
         ph[-1] = 0
@@ -111,8 +113,17 @@ def memory_tests(df, drivers):
     return pd.DataFrame(rows)
 
 
-def grace_tests(df):
+SOIL_LAYERS_CM = {"soil_0_7cm": 7, "soil_7_28cm": 21, "soil_28_100cm": 72, "soil_100_289cm": 189}
+
+
+def grace_tests(df, wells="all wells", storage="total", rng=None):
+    """wells: "all wells" or "core wells". storage: "total" (GRACE) or
+    "minus soil and snow" (GRACE minus ERA5-Land soil water and SWE)."""
     df = df[~df.name.isin(EXCLUDED)].copy()
+    if wells == "core wells":
+        df = df[~df.name.isin(FLAGGED)].copy()
+    if storage != "total":
+        df["grace_lwe_cm"] -= sum(df[c] * d for c, d in SOIL_LAYERS_CM.items()) + df.swe_mm / 10
     df["anom"] = deseasonalised_anomaly(df)
     df["z"] = df.groupby("name").anom.transform(lambda s: (s - s.mean()) / s.std())
     idx = df.groupby("date").agg(z=("z", "mean"), n=("z", "count"))
@@ -133,8 +144,9 @@ def grace_tests(df):
         return np.array(out)
 
     obs = lag_rs(g)
-    null = np.array([lag_rs(pd.Series(phase_surrogate(g_filled.values), index=full)) for _ in range(N_SURR)])
+    null = np.array([lag_rs(pd.Series(phase_surrogate(g_filled.values, rng), index=full)) for _ in range(N_SURR)])
     return pd.DataFrame([dict(
+        wells=wells, storage=storage,
         r_lag0=obs[0], p_lag0=(1 + np.sum(null[:, 0] >= obs[0])) / (N_SURR + 1),
         r_best=obs.max(), best_lag=int(obs.argmax()),
         p_best=(1 + np.sum(null.max(axis=1) >= obs.max())) / (N_SURR + 1))])
@@ -221,7 +233,9 @@ def main():
         checks.to_csv(RES / "robust_wsa_text_checks.csv", index=False)
         print(checks.to_string(index=False), flush=True)
 
-    g = grace_tests(df)
+    # separate generators for the variants, so that the draws of the memory test do not change
+    g = pd.concat([grace_tests(df)] + [grace_tests(df, w, s, np.random.default_rng(7)) for w, s in [
+        ("core wells", "total"), ("all wells", "minus soil and snow"), ("core wells", "minus soil and snow")]])
     g.to_csv(RES / "robust_grace.csv", index=False, float_format="%.4f")
     print(g.to_string(index=False), flush=True)
 
